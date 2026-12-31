@@ -131,7 +131,7 @@ func _materials() -> void:
 		m.shader = load("res://shaders/window.gdshader")
 		m.set_shader_parameter("kind", e[1])
 		materials[e[0]] = m
-	for e: Array in [["signs", "signs.jpg", 0, 0.9], ["clock", "clock.jpg", 0, 1.5], ["roadtext", "roadtext.png", 1, 0.0], ["graffiti", "graffiti.png", 2, 0.0], ["ads", "ads.jpg", 0, 1.1], ["boxsign", "boxsign.png", 0, 1.0]]:
+	for e: Array in [["signs", "signs.jpg", 0, 0.9], ["clock", "clock.jpg", 0, 1.5], ["roadtext", "roadtext.png", 1, 0.0], ["graffiti", "graffiti.png", 2, 0.0], ["ads", "ads.jpg", 0, 1.1], ["boxsign", "boxsign.png", 0, 1.0], ["stopsign", "stopsign.png", 0, 0.8]]:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/decal.gdshader")
 		m.set_shader_parameter("tex", _tex("res://assets/world/" + e[1]))

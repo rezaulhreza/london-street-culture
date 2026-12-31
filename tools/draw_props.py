@@ -49,3 +49,4 @@ def p3(p,d):
 for i,f in enumerate((p0,p1,p2,p3)): poster(i,f)
 im.save(O+'/ads.jpg',quality=92)
 s=Image.new('RGB',(512,96),'#f3efe0'); text(ImageDraw.Draw(s),'Playfair','TELEPHONE',256,48,430,52,'#111111'); s.save(O+'/boxsign.png')
+s=Image.new('RGB',(256,288),'#c4161c'); d=ImageDraw.Draw(s); d.rectangle((0,150,256,288),fill='#f4f1ea'); text(d,'Oswald','BUS STOP',128,74,210,70,'#ffffff'); text(d,'Oswald','FESTIVAL SQUARE',128,186,220,34,'#1a1a1a'); text(d,'Archivo','78',128,238,90,48,'#1a1a1a'); s.save(O+'/stopsign.png')

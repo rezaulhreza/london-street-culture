@@ -236,6 +236,19 @@ func run_cost() -> void:
 	await frames(8)
 	await perf("all again")
 
+## The title screen in each weather of the list, at the start and later in the camera move.
+func run_title() -> void:
+	m.auto = {}
+	m.cfg.steady = false
+	m.show_title()
+	for w: String in OS.get_cmdline_user_args()[4].split(","):
+		m.set_weather(w)
+		for i in 2:
+			m._title_t = [0.0, 17.0][i]
+			m.weather._lt = 0
+			await get_tree().create_timer(1.8).timeout
+			await save("title_%s%d" % [w, i])
+
 func run_wx() -> void:
 	var inp: RideInput = m.player.bmx.input
 	for w: String in (OS.get_cmdline_user_args()[4].split(",") if OS.get_cmdline_user_args().size() > 4 else Weather.ORDER):

@@ -1,5 +1,7 @@
 # London: Street Culture
 
+![Title screen](docs/title.jpg)
+
 An open-world BMX street game set in a compressed central London. Godot 4.7, built for a MacBook Air M2 and a
 DualSense controller. A keyboard works too.
 

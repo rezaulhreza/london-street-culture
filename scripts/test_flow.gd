@@ -53,6 +53,23 @@ func go(main: Node3D) -> void:
 	var b: Bmx = m.player.bmx
 	var c: Challenges = m.challenges
 	await secs(0.5)
+	# title screen
+	m.show_title()
+	var from := b.global_position
+	axis(5, 1.0); btn(7, true)
+	await secs(1.6)
+	axis(5, 0.0); btn(7, false)
+	check("The title shows and the bike stands still", m.hud.front.visible and not m.hud.ride.visible and b.global_position.distance_to(from) < 0.15 and m.player.crash_time <= 0.0, "%.2f m" % b.global_position.distance_to(from))
+	await shot("title")
+	await tap(6)
+	check("Options goes from the title to the menu", not m.at_title and m.hud.open)
+	await tap(1)
+	m.show_title()
+	await secs(0.3)
+	await tap(0)
+	check("Cross leaves the title", not m.at_title and not m.hud.front.visible and m.cam.h_offset == 0.0)
+	await secs(0.9)
+	await shot("start")
 	# menus
 	await tap(6)
 	check("Options opens the menu", m.hud.open and get_tree().paused)

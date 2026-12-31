@@ -37,6 +37,10 @@ var _rep := 0.0
 var _held := Vector2i.ZERO
 var waiting := ""            # action that waits for a new button
 var open := false
+var front := Control.new()    # title screen
+var prompt: Label
+var black := ColorRect.new()
+var _front_t := 0.0
 
 func _label(parent: Node, px: int, font := UI, col := INK, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
@@ -99,21 +103,61 @@ func setup(g: Node) -> void:
 	big.visible = false
 	big.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(big)
+	_front()
 	_menu()
+	black.color = Color.BLACK
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.modulate.a = 0.0
+	root.add_child(black)
 
-func _menu() -> void:
-	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	menu.visible = false
-	root.add_child(menu)
+func _shade(width: float) -> TextureRect:
 	var bg := TextureRect.new()
 	var gt := GradientTexture2D.new()
 	gt.gradient = Gradient.new()
 	gt.gradient.colors = PackedColorArray([Color(0.03, 0.04, 0.05, 0.92), Color(0.03, 0.04, 0.05, 0.80), Color(0.03, 0.04, 0.05, 0.0)])
 	gt.gradient.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
 	bg.texture = gt
-	bg.anchor_right = 0.62
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.anchor_right = width
 	bg.anchor_bottom = 1.0
-	menu.add_child(bg)
+	return bg
+
+func _front() -> void:
+	front.set_anchors_preset(Control.PRESET_FULL_RECT)
+	front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	front.visible = false
+	root.add_child(front)
+	var sh := _shade(0.72)
+	sh.modulate.a = 0.74
+	front.add_child(sh)
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/brand/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	front.add_child(logo)
+	_pin(logo, 0, 0.5, 84, -290, 600, 342)
+	prompt = _label(front, 32)
+	_pin(prompt, 0, 0.5, 90, 108, 600, 48)
+	var more := _label(front, 20, UI, Color(INK, 0.72))
+	_pin(more, 0, 0.5, 90, 158, 600, 32)
+	more.name = "more"
+
+## Shows or hides the title screen. The picture comes up from black both times.
+func show_front(on: bool) -> void:
+	front.visible = on
+	black.modulate.a = 1.0
+	_front_t = 0.0
+
+static func has_pad() -> bool:
+	return not Input.get_connected_joypads().is_empty()
+
+func _menu() -> void:
+	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.visible = false
+	root.add_child(menu)
+	menu.add_child(_shade(0.62))
 	title = _label(menu, 52, TAG)
 	_pin(title, 0, 0, 72, 56, 700, 80)
 	_pin(rows, 0, 0, 72, 158, 620, 600)
@@ -154,8 +198,14 @@ static func _num(n: int) -> String:
 func _process(dt: float) -> void:
 	if game == null:
 		return
+	black.modulate.a = move_toward(black.modulate.a, 0.0, minf(dt, 0.05) * 1.3)
+	if front.visible:
+		_front_t += dt
+		prompt.text = "Press Cross to ride" if has_pad() else "Press Enter to ride"
+		prompt.modulate.a = 0.78 + 0.22 * cos(_front_t * 2.4)
+		(front.get_node("more") as Label).text = "Options: menu" if has_pad() else "Esc: menu"
 	var u: RiderUnit = game.player
-	ride.visible = not hidden and not open and not game.replay.active and not game.photo and not big.visible
+	ride.visible = not hidden and not open and not game.at_title and not game.replay.active and not game.photo and not big.visible
 	mini.visible = minimap
 	speed.text = str(int(round(u.bmx.speed * 3.6)) if u.crash_time <= 0.0 else 0) if not u.on_foot else ""
 	unit_.visible = not u.on_foot

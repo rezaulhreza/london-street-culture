@@ -21,6 +21,8 @@ var challenges := Challenges.new()
 var riders: Array[RiderUnit] = []
 var brains: Array[Brain] = []
 var photo := false
+var at_title := false
+var _title_t := 0.0
 var _scale := 0.5
 var _scale_bad := 9.0
 var _fr_t := 0.0
@@ -83,7 +85,30 @@ func _ready() -> void:
 		add_child(load("res://scripts/shots.gd").new())
 	else:
 		sound.next_track(0)
-		hud.say("London: Street Culture", "Cross: pedal     Right stick down, then up: hop     Options: menu", 7.0)
+		show_title()
+
+## The street runs behind the title. The bike stands still until the player starts.
+func show_title() -> void:
+	at_title = true
+	_title_t = 0.0
+	hud.show_front(true)
+
+func leave_title() -> void:
+	at_title = false
+	cam.h_offset = 0.0
+	cam.snap()
+	sound.ui("select")
+	hud.show_front(false)
+	hud.say("", "Cross: pedal     Right stick down, then up: hop     Options: menu" if Hud.has_pad() else "W: pedal     Down, then up: hop     Esc: menu", 7.0)
+
+func _title_view(dt: float) -> void:
+	_title_t += dt
+	var c := player.bmx.global_position + Vector3.UP * 0.72
+	var a := player.bmx.global_rotation.y + 2.45 + sin(_title_t * 0.09) * 0.45
+	cam.fov = 46.0
+	cam.h_offset = -0.95
+	cam.global_position = c + Vector3(sin(a), 0.02 + 0.05 * sin(_title_t * 0.13), cos(a)) * 3.5
+	cam.look_at(c + Vector3.UP * 0.18)
 
 func _riders() -> void:
 	for i in 3:
@@ -191,7 +216,7 @@ func _physics_process(dt: float) -> void:
 	var b := player.bmx
 	if not get_tree().paused:
 		if auto.is_empty():
-			if player.on_foot: b.input.clear()
+			if player.on_foot or at_title: b.input.clear()
 			else: b.input.read_player()
 		b.wet = weather.wetness * (0.0 if weather.covered(b.global_position) else 1.0)
 		if player.on_foot and auto.is_empty():
@@ -237,6 +262,8 @@ func _process(dt: float) -> void:
 		else: _orbit_replay(dt)
 	elif photo:
 		_photo(dt)
+	elif at_title:
+		_title_view(dt)
 	elif not auto.has("cam"):
 		var lk := Vector2.ZERO
 		if not paused:
@@ -350,6 +377,14 @@ func _effects() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_echo() or not auto.is_empty():
+		return
+	if at_title:
+		if e.is_action_pressed(&"pause"):
+			leave_title()
+			pause()
+		elif e.is_action_pressed(&"pedal") or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_A) \
+				or (e is InputEventKey and e.pressed and e.physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or (e is InputEventMouseButton and e.pressed):
+			leave_title()
 		return
 	if hud.big.visible:
 		if e.is_action_pressed(&"map") or e.is_action_pressed(&"brake_front") or e.is_action_pressed(&"pause"):

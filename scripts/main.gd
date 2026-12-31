@@ -379,11 +379,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_echo() or not auto.is_empty():
 		return
 	if at_title:
+		if _title_t < 0.8:      # presses from the time the game loaded
+			return
 		if e.is_action_pressed(&"pause"):
 			leave_title()
 			pause()
 		elif e.is_action_pressed(&"pedal") or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_A) \
-				or (e is InputEventKey and e.pressed and e.physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or (e is InputEventMouseButton and e.pressed):
+				or (e is InputEventKey and e.pressed and e.physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]):
 			leave_title()
 		return
 	if hud.big.visible:

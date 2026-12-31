@@ -56,7 +56,22 @@ void fragment() {
 		vec3 v = normalize(wp - CAMERA_POSITION_WORLD);
 		float s = vnoise(lp.zy * vec2(2.2, 3.0) + v.xz * 1.3);
 		al += vec3(0.02) * smoothstep(0.4, 0.7, s);
-		if (lp.y > 1.0 && paint.a > 0.75) EMISSION = vec3(1.0, 0.82, 0.55) * night * (0.32 + 0.4 * smoothstep(0.35, 0.65, s)) * smoothstep(0.76, 1.0, paint.a);
+		if (lp.y > 1.0 && paint.a > 0.75) {
+			// lit deck of a bus: pale ceiling, rows of seats, some heads. The ray goes a little way inside.
+			vec3 lv = normalize(inverse(mat3(MODEL_MATRIX)) * v);
+			float deck = step(2.4, lp.y);
+			float dz = lp.z + lv.z / max(abs(lv.x), 0.35) * 0.7, dy = lp.y + lv.y / max(abs(lv.x), 0.35) * 0.7;
+			float h = (dy - mix(1.19, 2.70, deck)) / mix(0.88, 1.08, deck);
+			float row = dz / 0.82, k = floor(row), f = fract(row) - 0.5;
+			float who = fract(sin(k * 12.9 + deck * 7.7 + floor(paint.a * 57.0)) * 437.5);
+			vec3 room = mix(vec3(0.62, 0.50, 0.36), vec3(1.0, 0.86, 0.64), smoothstep(0.35, 1.0, h));
+			room = mix(room, vec3(0.16, 0.05, 0.05), step(h, 0.34) * step(abs(f), 0.36));
+			float head = length(vec2(f * 0.82, (h - 0.50) * 0.95)) - 0.115;
+			float body = max(abs(f) * 0.82 - 0.20, h - 0.42);
+			room = mix(room, vec3(0.10, 0.07, 0.06), step(0.45, who) * step(min(head, body), 0.0));
+			float cab = smoothstep(0.5, 0.9, abs(normalize(inverse(mat3(MODEL_MATRIX)) * wn).z));
+			EMISSION = room * (0.03 + 0.42 * smoothstep(0.1, 1.0, night)) * mix(1.0, mix(0.12, 0.35, deck), cab) * smoothstep(0.76, 1.0, paint.a);
+		}
 	} else if (c == 2) { al = vec3(0.018) + 0.03 * low * dirt; ro = 0.55; }
 	else if (c == 3) { al = vec3(0.82); ro = 0.12; me = 1.0; }
 	else if (c == 4) {

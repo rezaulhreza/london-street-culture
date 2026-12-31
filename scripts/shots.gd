@@ -303,3 +303,44 @@ func run_live() -> void:
 			print("%-9s %.0f fps  late %d of %d  3D scale %.2f" % [p[0], n / 2.0, late, n, get_viewport().scaling_3d_scale])
 		T.btn(0, false)
 	T.free()
+
+## Black outlines of the real rider and bike on white, for the logo and the app icon.
+func run_brand() -> void:
+	for n: Node3D in [m.world, m.crowd, m.traffic, m.walker]: n.visible = false
+	for r in m.riders: r.visible = false
+	m.hud.visible = false
+	var we: Environment = m.weather.env
+	we.background_mode = Environment.BG_COLOR
+	we.background_color = Color.WHITE
+	we.background_energy_multiplier = 1.0
+	we.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	we.glow_enabled = false; we.fog_enabled = false; we.volumetric_fog_enabled = false; we.adjustment_enabled = false
+	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	get_viewport().scaling_3d_scale = 1.0
+	get_viewport().msaa_3d = Viewport.MSAA_8X
+	m.cfg.steady = false
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.albedo_color = Color.BLACK
+	ink.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for g: GeometryInstance3D in m.player.find_children("*", "GeometryInstance3D", true, false): g.material_override = ink
+	m.sparks.visible = false; m.spray.visible = false
+	var inp: RideInput = m.player.bmx.input
+	for p: Array in [["hop", 0.0, false, false, 0.0], ["table", 1.0, false, true, 0.0], ["bars", -1.0, false, false, 0.0], ["spin", 0.0, false, false, 1.0]]:
+		await ride(Transform3D(Basis(), Vector3(-35.5, 12.0, 40)), Vector3(0, 5.0, -6.0))
+		inp.trick = Vector2(p[1], 0)
+		inp.mod_r = p[3]
+		inp.spin = p[4]
+		for k in 5:
+			await phys(14)
+			get_tree().paused = true
+			for v in 3:
+				m.auto = {"cam": true}
+				var c: Vector3 = m.player.bmx.global_position + Vector3.UP * 0.62
+				m.cam.fov = 22.0
+				m.cam.global_position = c + [Vector3(7, 0.2, 0), Vector3(5.6, -0.6, -4.2), Vector3(5.6, 0.5, 4.2)][v]
+				m.cam.look_at(c)
+				await frames(3)
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s/%s_%d_%d.png" % [dir, p[0], k, v])
+			get_tree().paused = false

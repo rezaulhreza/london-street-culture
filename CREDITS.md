@@ -17,5 +17,5 @@ Every third-party file in this repository, where it comes from and its licence.
 The font licences are in `assets/fonts/licences`.
 
 Made for this project: the BMX, all vehicles, the whole district and its landmarks (modelled by the scripts in
-`tools/blender`), signs, posters and brands, all animation, sound effects (`tools/make_sfx.py`) and music
+`tools/blender`), signs, posters and brands, the logo and the app icon (`tools/draw_brand.py`), all animation, sound effects (`tools/make_sfx.py`) and music
 (`tools/make_music.py`). Brands in the game are invented. The buildings are free interpretations, not surveys.

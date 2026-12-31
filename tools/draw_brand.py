@@ -57,11 +57,8 @@ def icon():
     d.rectangle((0, 1716, N, N), INK + (255,)); d.rectangle((0, 1680, N, 1718), CREAM + (255,))
     r = rider(1390, 17); fill(body, r, (cx - r.width // 2 + 20, 1682 - r.height + 6), INK)
     # Apple's grid: the shape fills 824 of 1024 px
-    m = Image.new('L', (N, N), 0); a = 200; n = 5.0; h = (N - 2 * a) / 2; pts = []
-    for i in range(720):
-        t = math.tau * i / 720; c, s = math.cos(t), math.sin(t)
-        pts.append((N / 2 + h * math.copysign(abs(c) ** (2 / n), c), N / 2 + h * math.copysign(abs(s) ** (2 / n), s)))
-    ImageDraw.Draw(m).polygon(pts, fill=255)
+    m = Image.new('L', (N, N), 0); a = 200; h = (N - 2 * a) / 2
+    ImageDraw.Draw(m).rounded_rectangle((a, a, N - a, N - a), 371, fill=255)
     sc = 2 * h / N; body = body.resize((int(2 * h), int(2 * h)), Image.LANCZOS); full = Image.new('RGBA', (N, N), RED + (255,)); e = ImageDraw.Draw(full)
     e.rectangle((0, a + 1680 * sc, N, N), CREAM + (255,)); e.rectangle((0, a + 1717 * sc, N, N), INK + (255,)); full.paste(body.crop((0, 0, body.width, body.height - 4)), (a, a))
     sh = Image.new('L', (N, N), 0); sh.paste(m.point(lambda v: v * 35 // 100), (0, 20)); sh = sh.filter(ImageFilter.GaussianBlur(20)); im.paste((0, 0, 0, 255), (0, 0), sh)

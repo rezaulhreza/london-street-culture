@@ -590,9 +590,9 @@ func _steady(dt: float) -> void:
 	_fr_t = 0.0
 	_fr_n = 0
 	var top: float = QUALITY[cfg.quality][1]
-	if ms > 18.2 and _scale > 0.36:
+	if ms > 18.2 and _scale > 0.42:
 		_scale_bad = _scale
-		_scale = maxf(_scale - (0.06 if ms > 23.0 else 0.03), 0.36)
+		_scale = maxf(_scale - (0.06 if ms > 23.0 else 0.03), 0.42)
 		_good = 0
 	elif ms < 17.1:
 		_good += 1
